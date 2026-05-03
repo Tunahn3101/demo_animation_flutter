@@ -8,8 +8,7 @@ class CustomPaintAnimationsPage extends StatefulWidget {
   State<CustomPaintAnimationsPage> createState() => _CustomPaintAnimationsPageState();
 }
 
-class _CustomPaintAnimationsPageState extends State<CustomPaintAnimationsPage>
-    with TickerProviderStateMixin {
+class _CustomPaintAnimationsPageState extends State<CustomPaintAnimationsPage> with TickerProviderStateMixin {
   late AnimationController _rotatingCircleController;
   late AnimationController _pulsingCircleController;
   late AnimationController _loadingSpinnerController;
@@ -323,8 +322,7 @@ class WavePainter extends CustomPainter {
     path.moveTo(0, size.height / 2);
 
     for (double x = 0; x <= size.width; x++) {
-      final y =
-          size.height / 2 + waveHeight * math.sin((x / waveLength + progress * 2) * 2 * math.pi);
+      final y = size.height / 2 + waveHeight * math.sin((x / waveLength + progress * 2) * 2 * math.pi);
       path.lineTo(x, y);
     }
 

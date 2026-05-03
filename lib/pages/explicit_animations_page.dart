@@ -7,8 +7,7 @@ class ExplicitAnimationsPage extends StatefulWidget {
   State<ExplicitAnimationsPage> createState() => _ExplicitAnimationsPageState();
 }
 
-class _ExplicitAnimationsPageState extends State<ExplicitAnimationsPage>
-    with TickerProviderStateMixin {
+class _ExplicitAnimationsPageState extends State<ExplicitAnimationsPage> with TickerProviderStateMixin {
   late AnimationController _basicController;
   late Animation<double> _basicAnimation;
 
@@ -141,11 +140,16 @@ class _ExplicitAnimationsPageState extends State<ExplicitAnimationsPage>
             return Container(
               width: _basicAnimation.value,
               height: 60,
-              color: Colors.blue,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: Colors.blue,
+              ),
               child: const Center(
                 child: Text(
                   'Basic Animation',
                   style: TextStyle(color: Colors.white),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             );

@@ -174,31 +174,66 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
   }
 
   Widget _buildAnimatedPositionedDemo() {
-    return SizedBox(
-      height: 200,
-      child: Stack(
-        children: [
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            left: _animatedPositionedX,
-            top: _animatedPositionedY,
-            child: Container(
-              width: 60,
-              height: 60,
-              decoration: const BoxDecoration(
-                color: Colors.purple,
-                shape: BoxShape.circle,
+    return Column(
+      children: [
+        SizedBox(
+          height: 200,
+          child: Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeInOut,
+                left: _animatedPositionedX,
+                top: _animatedPositionedY,
+                child: Container(
+                  width: 60,
+                  height: 60,
+                  decoration: const BoxDecoration(
+                    color: Colors.purple,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  if (_animatedPositionedX == 50 && _animatedPositionedY == 50) {
+                    _animatedPositionedX = 10;
+                    _animatedPositionedY = 10;
+                  } else {
+                    _animatedPositionedX = 50;
+                    _animatedPositionedY = 50;
+                  }
+                });
+              },
+              child: const Text('Move'),
+            ),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _animatedPositionedX = 50;
+                  _animatedPositionedY = 50;
+                });
+              },
+              child: const Text('Reset'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
   Widget _buildAnimatedPaddingDemo() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AnimatedPadding(
           padding: _animatedPadding,
@@ -214,9 +249,9 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
         ElevatedButton(
           onPressed: () {
             setState(() {
-              _animatedPadding = _animatedPadding == const EdgeInsets.all(20)
-                  ? const EdgeInsets.all(50)
-                  : const EdgeInsets.all(20);
+              _animatedPadding = _animatedPadding == const EdgeInsets.symmetric(horizontal: 20)
+                  ? const EdgeInsets.symmetric(horizontal: 50)
+                  : const EdgeInsets.symmetric(horizontal: 20);
             });
           },
           child: const Text('Toggle Padding'),
@@ -226,21 +261,56 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
   }
 
   Widget _buildAnimatedAlignDemo() {
-    return SizedBox(
-      height: 200,
-      child: Container(
-        color: Colors.grey[200],
-        child: AnimatedAlign(
-          alignment: _animatedAlign,
-          duration: const Duration(milliseconds: 500),
-          curve: Curves.easeInOut,
+    return Column(
+      children: [
+        SizedBox(
+          height: 200,
           child: Container(
-            width: 60,
-            height: 60,
-            color: Colors.teal,
+            color: Colors.grey[200],
+            child: AnimatedAlign(
+              alignment: _animatedAlign,
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeInOut,
+              child: Container(
+                width: 60,
+                height: 60,
+                color: Colors.teal,
+              ),
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  if (_animatedAlign == Alignment.center) {
+                    _animatedAlign = Alignment.topLeft;
+                  } else if (_animatedAlign == Alignment.topLeft) {
+                    _animatedAlign = Alignment.bottomRight;
+                  } else if (_animatedAlign == Alignment.bottomRight) {
+                    _animatedAlign = Alignment.centerRight;
+                  } else {
+                    _animatedAlign = Alignment.center;
+                  }
+                });
+              },
+              child: const Text('Change Align'),
+            ),
+            const SizedBox(width: 12),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _animatedAlign = Alignment.center;
+                });
+              },
+              child: const Text('Reset'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -256,7 +326,10 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
             key: ValueKey<bool>(_animatedSwitcherFlag),
             width: 100,
             height: 100,
-            color: _animatedSwitcherFlag ? Colors.red : Colors.blue,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: _animatedSwitcherFlag ? Colors.red : Colors.blue,
+            ),
             child: Icon(
               _animatedSwitcherFlag ? Icons.favorite : Icons.star,
               color: Colors.white,
@@ -298,8 +371,7 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
               child: Text('Widget 2', style: TextStyle(color: Colors.white)),
             ),
           ),
-          crossFadeState:
-              _animatedCrossFadeIndex == 0 ? CrossFadeState.showFirst : CrossFadeState.showSecond,
+          crossFadeState: _animatedCrossFadeIndex == 0 ? CrossFadeState.showFirst : CrossFadeState.showSecond,
         ),
         const SizedBox(height: 12),
         ElevatedButton(
@@ -349,7 +421,7 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
       children: [
         AnimatedScale(
           scale: _animatedScale,
-          duration: const Duration(milliseconds: 500),
+          duration: const Duration(milliseconds: 1000),
           curve: Curves.elasticOut,
           child: Container(
             width: 100,
@@ -377,7 +449,7 @@ class _ImplicitAnimationsPageState extends State<ImplicitAnimationsPage> {
             ElevatedButton(
               onPressed: () {
                 setState(() {
-                  _animatedScale = 1.5;
+                  _animatedScale = 1.1;
                 });
               },
               child: const Text('Scale Up'),

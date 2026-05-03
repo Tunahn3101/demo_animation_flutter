@@ -7,8 +7,7 @@ class PhysicsAnimationsPage extends StatefulWidget {
   State<PhysicsAnimationsPage> createState() => _PhysicsAnimationsPageState();
 }
 
-class _PhysicsAnimationsPageState extends State<PhysicsAnimationsPage>
-    with TickerProviderStateMixin {
+class _PhysicsAnimationsPageState extends State<PhysicsAnimationsPage> with TickerProviderStateMixin {
   late AnimationController _springController;
   late AnimationController _gravityController;
   late AnimationController _bounceController;
@@ -27,7 +26,7 @@ class _PhysicsAnimationsPageState extends State<PhysicsAnimationsPage>
       vsync: this,
     );
 
-    _springAnimation = Tween<double>(begin: 0.0, end: 300.0).animate(
+    _springAnimation = Tween<double>(begin: 0.0, end: 250.0).animate(
       CurvedAnimation(
         parent: _springController,
         curve: Curves.elasticOut,

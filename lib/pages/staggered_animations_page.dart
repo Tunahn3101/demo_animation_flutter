@@ -7,10 +7,14 @@ class StaggeredAnimationsPage extends StatefulWidget {
   State<StaggeredAnimationsPage> createState() => _StaggeredAnimationsPageState();
 }
 
-class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
-    with TickerProviderStateMixin {
-  late AnimationController _controller;
-  bool _isPlaying = false;
+class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage> with TickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late AnimationController _slideController;
+  late AnimationController _scaleController;
+
+  bool _isPlayingFade = false;
+  bool _isPlayingSlide = false;
+  bool _isPlayingScale = false;
 
   late List<Animation<double>> _fadeAnimations;
   late List<Animation<Offset>> _slideAnimations;
@@ -19,16 +23,17 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 2000),
-      vsync: this,
-    );
+    const duration = Duration(milliseconds: 2000);
 
-    // Tạo các animations cho 5 items
+    _fadeController = AnimationController(duration: duration, vsync: this);
+    _slideController = AnimationController(duration: duration, vsync: this);
+    _scaleController = AnimationController(duration: duration, vsync: this);
+
+    // Tạo các animations cho 5 items (mỗi phần dùng controller riêng)
     _fadeAnimations = List.generate(5, (index) {
       return Tween<double>(begin: 0.0, end: 1.0).animate(
         CurvedAnimation(
-          parent: _controller,
+          parent: _fadeController,
           curve: Interval(
             index * 0.1,
             0.5 + (index * 0.1),
@@ -40,11 +45,11 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
 
     _slideAnimations = List.generate(5, (index) {
       return Tween<Offset>(
-        begin: const Offset(-1, 0),
+        begin: const Offset(-2, 0),
         end: Offset.zero,
       ).animate(
         CurvedAnimation(
-          parent: _controller,
+          parent: _slideController,
           curve: Interval(
             index * 0.1,
             0.5 + (index * 0.1),
@@ -57,7 +62,7 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
     _scaleAnimations = List.generate(5, (index) {
       return Tween<double>(begin: 0.0, end: 1.0).animate(
         CurvedAnimation(
-          parent: _controller,
+          parent: _scaleController,
           curve: Interval(
             index * 0.1,
             0.5 + (index * 0.1),
@@ -70,18 +75,46 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
 
   @override
   void dispose() {
-    _controller.dispose();
+    _fadeController.dispose();
+    _slideController.dispose();
+    _scaleController.dispose();
     super.dispose();
   }
 
   void _toggleAnimation() {
-    if (_isPlaying) {
-      _controller.reverse();
+    // kept for compatibility; not used in new UI
+  }
+
+  void _toggleFade() {
+    if (_isPlayingFade) {
+      _fadeController.reverse();
     } else {
-      _controller.forward();
+      _fadeController.forward();
     }
     setState(() {
-      _isPlaying = !_isPlaying;
+      _isPlayingFade = !_isPlayingFade;
+    });
+  }
+
+  void _toggleSlide() {
+    if (_isPlayingSlide) {
+      _slideController.reverse();
+    } else {
+      _slideController.forward();
+    }
+    setState(() {
+      _isPlayingSlide = !_isPlayingSlide;
+    });
+  }
+
+  void _toggleScale() {
+    if (_isPlayingScale) {
+      _scaleController.reverse();
+    } else {
+      _scaleController.forward();
+    }
+    setState(() {
+      _isPlayingScale = !_isPlayingScale;
     });
   }
 
@@ -139,21 +172,7 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
               _buildScaleStaggeredList(),
             ),
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _toggleAnimation,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              child: Text(
-                _isPlaying ? 'Reverse Animation' : 'Start Animation',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+            const SizedBox.shrink(),
           ],
         ),
       ),
@@ -185,103 +204,151 @@ class _StaggeredAnimationsPageState extends State<StaggeredAnimationsPage>
 
   Widget _buildFadeStaggeredList() {
     return Column(
-      children: List.generate(5, (index) {
-        return AnimatedBuilder(
-          animation: _fadeAnimations[index],
-          builder: (context, child) {
-            return Opacity(
-              opacity: _fadeAnimations[index].value,
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.circle,
-                      color: Colors.blue,
-                      size: 20,
+      children: [
+        Column(
+          children: List.generate(5, (index) {
+            return AnimatedBuilder(
+              animation: _fadeAnimations[index],
+              builder: (context, child) {
+                return Opacity(
+                  opacity: _fadeAnimations[index].value,
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(width: 12),
-                    Text('Item ${index + 1} - Fade In'),
-                  ],
-                ),
-              ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.circle,
+                          color: Colors.blue,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text('Item ${index + 1} - Fade In'),
+                      ],
+                    ),
+                  ),
+                );
+              },
             );
-          },
-        );
-      }),
+          }),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: _toggleFade,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.blue,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+          ),
+          child: Text(
+            _isPlayingFade ? 'Reverse Fade' : 'Start Fade',
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildSlideStaggeredList() {
     return Column(
-      children: List.generate(5, (index) {
-        return AnimatedBuilder(
-          animation: _slideAnimations[index],
-          builder: (context, child) {
-            return SlideTransition(
-              position: _slideAnimations[index],
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.arrow_forward,
-                      color: Colors.green,
-                      size: 20,
+      children: [
+        Column(
+          children: List.generate(5, (index) {
+            return AnimatedBuilder(
+              animation: _slideAnimations[index],
+              builder: (context, child) {
+                return SlideTransition(
+                  position: _slideAnimations[index],
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(width: 12),
-                    Text('Item ${index + 1} - Slide In'),
-                  ],
-                ),
-              ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.arrow_forward,
+                          color: Colors.green,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text('Item ${index + 1} - Slide In'),
+                      ],
+                    ),
+                  ),
+                );
+              },
             );
-          },
-        );
-      }),
+          }),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: _toggleSlide,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+          ),
+          child: Text(
+            _isPlayingSlide ? 'Reverse Slide' : 'Start Slide',
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildScaleStaggeredList() {
     return Column(
-      children: List.generate(5, (index) {
-        return AnimatedBuilder(
-          animation: _scaleAnimations[index],
-          builder: (context, child) {
-            return ScaleTransition(
-              scale: _scaleAnimations[index],
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.purple.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.expand,
-                      color: Colors.purple,
-                      size: 20,
+      children: [
+        Column(
+          children: List.generate(5, (index) {
+            return AnimatedBuilder(
+              animation: _scaleAnimations[index],
+              builder: (context, child) {
+                return ScaleTransition(
+                  scale: _scaleAnimations[index],
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.purple.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    const SizedBox(width: 12),
-                    Text('Item ${index + 1} - Scale In'),
-                  ],
-                ),
-              ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.expand,
+                          color: Colors.purple,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Text('Item ${index + 1} - Scale In'),
+                      ],
+                    ),
+                  ),
+                );
+              },
             );
-          },
-        );
-      }),
+          }),
+        ),
+        const SizedBox(height: 12),
+        ElevatedButton(
+          onPressed: _toggleScale,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.purple,
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
+          ),
+          child: Text(
+            _isPlayingScale ? 'Reverse Scale' : 'Start Scale',
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 }
